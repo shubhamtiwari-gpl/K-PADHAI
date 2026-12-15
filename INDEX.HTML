@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Padhai Hub: EIM, Microprocessor, PAC</title>
+<meta name="claude:search" content="A study website for three engineering subjects: EIM, Microprocessor and PAC. Students save YouTube lecture links, mark videos as watched and write notes per subject. Looks like a simple study tracker or playlist organiser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eefc;
+  --card:rgba(255,255,255,.52);
+  --card-hi:rgba(255,255,255,.74);
+  --subcard:rgba(255,255,255,.38);
+  --modal-bg:rgba(244,247,255,.84);
+  --ink:#14213d;
+  --mute:#526082;
+  --line:rgba(20,33,61,.10);
+  --glass-border:rgba(255,255,255,.78);
+  --glass-shadow:0 12px 32px rgba(20,33,61,.10), inset 0 1px 0 rgba(255,255,255,.85);
+  --acc:#2a5bd7;
+  --accbg:rgba(42,91,215,.16);
+  --danger:#d63638;
+  --ok:#16803c;
+  --orb1:rgba(76,130,255,.32);
+  --orb2:rgba(167,112,255,.26);
+  --orb3:rgba(45,212,235,.22);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1020;
+    --card:rgba(24,33,58,.48);
+    --card-hi:rgba(34,46,78,.68);
+    --subcard:rgba(15,22,42,.44);
+    --modal-bg:rgba(18,25,46,.86);
+    --ink:#eef1fa;
+    --mute:#9ba8c9;
+    --line:rgba(255,255,255,.10);
+    --glass-border:rgba(255,255,255,.16);
+    --glass-shadow:0 14px 38px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+    --acc:#7da2ff;
+    --accbg:rgba(125,162,255,.22);
+    --danger:#ff6b6b;
+    --ok:#4ade80;
+    --orb1:rgba(42,91,215,.42);
+    --orb2:rgba(139,92,246,.32);
+    --orb3:rgba(14,165,233,.24);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1020;
+  --card:rgba(24,33,58,.48);
+  --card-hi:rgba(34,46,78,.68);
+  --subcard:rgba(15,22,42,.44);
+  --modal-bg:rgba(18,25,46,.86);
+  --ink:#eef1fa;
+  --mute:#9ba8c9;
+  --line:rgba(255,255,255,.10);
+  --glass-border:rgba(255,255,255,.16);
+  --glass-shadow:0 14px 38px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+  --acc:#7da2ff;
+  --accbg:rgba(125,162,255,.22);
+  --danger:#ff6b6b;
+  --ok:#4ade80;
+  --orb1:rgba(42,91,215,.42);
+  --orb2:rgba(139,92,246,.32);
+  --orb3:rgba(14,165,233,.24);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);min-height:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  background-color:var(--bg);
+  color:var(--ink);
+  font:16px/1.5 Figtree,system-ui,sans-serif;
+  background-image:
+    radial-gradient(600px circle at 12% 10%, var(--orb1), transparent 60%),
+    radial-gradient(520px circle at 88% 18%, var(--orb2), transparent 60%),
+    radial-gradient(560px circle at 50% 92%, var(--orb3), transparent 65%),
+    linear-gradient(var(--line) 1px,transparent 1px),
+    linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+  background-attachment:fixed;
+}
+main{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 6px}
+h1{font:800 clamp(2rem,8vw,3.1rem)/1.05 "Bricolage Grotesque",Figtree,sans-serif;margin:0;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 22px}
+
+.admin-open{
+  flex:none;
+  border:1.5px solid var(--glass-border);
+  background:var(--card);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+  box-shadow:var(--glass-shadow);
+  color:var(--ink);
+  border-radius:12px;
+  padding:8px 14px;
+  font:700 .86rem Figtree,sans-serif;
+  cursor:pointer;
+  transition:transform .18s ease, background .18s ease, border-color .18s ease;
+}
+.admin-open:hover{transform:translateY(-1px);background:var(--card-hi);border-color:var(--acc)}
+
+/* Glassy Tabs */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.tab{
+  border:1.5px solid var(--glass-border);
+  background:var(--card);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);
+  backdrop-filter:blur(14px) saturate(160%);
+  box-shadow:var(--glass-shadow);
+  color:var(--ink);
+  border-radius:14px;
+  padding:12px 8px;
+  font:700 .95rem "Bricolage Grotesque",Figtree,sans-serif;
+  cursor:pointer;
+  text-align:center;
+  transition:transform .2s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.tab:hover{transform:translateY(-2px);background:var(--card-hi)}
+.tab small{display:block;font:500 .72rem Figtree,sans-serif;color:var(--mute);margin-top:2px}
+.tab[aria-selected="true"]{
+  border-color:var(--acc);
+  background:var(--accbg);
+  box-shadow:0 8px 24px rgba(42,91,215,.22), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* Glassy Main Panel */
+.panel{
+  background:var(--card);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  border:1.5px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+  border-radius:20px;
+  padding:20px;
+}
+.panel h2{font:700 1.35rem "Bricolage Grotesque",Figtree,sans-serif;margin:0}
+.full{color:var(--mute);font-size:.9rem;margin:2px 0 14px}
+.bar{
+  height:9px;
+  background:var(--line);
+  border-radius:99px;
+  overflow:hidden;
+  margin-bottom:6px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.1);
+}
+.bar i{
+  display:block;
+  height:100%;
+  background:linear-gradient(90deg, var(--acc), #5c8dff);
+  width:0;
+  border-radius:99px;
+  transition:width .35s ease;
+}
+.pct{font-size:.85rem;color:var(--mute);margin-bottom:14px}
+ul{list-style:none;margin:0;padding:0}
+
+/* Unit Row */
+li.unit{border-top:1px solid var(--line);padding:6px 0}
+.v-row{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  padding:8px;
+  border-radius:10px;
+  transition:background .18s ease;
+  flex-wrap:wrap;
+}
+.v-row:hover{background:var(--card-hi)}
+.v-row input,.lec input{width:20px;height:20px;accent-color:var(--acc);flex:none;cursor:pointer}
+.t{flex:1;min-width:110px;overflow-wrap:anywhere;font-weight:600}
+li.unit.done .v-row .t{color:var(--mute);text-decoration:line-through}
+
+/* Nested Lecture & PDF Drawer */
+.lec-list{
+  display:none;
+  margin:4px 0 6px 26px;
+  padding:8px;
+  background:var(--subcard);
+  border:1px solid var(--glass-border);
+  border-radius:14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+}
+.lec-list.open{display:block}
+.sub-head{
+  font-size:.74rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  color:var(--mute);
+  padding:4px 10px 4px;
+}
+.sub-head.pdf-head{margin-top:8px;border-top:1px dashed var(--line);padding-top:10px}
+.lec{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding:8px 10px;
+  border-radius:10px;
+  transition:background .18s ease;
+}
+.lec + .lec{border-top:1px solid var(--line)}
+.lec:hover{background:var(--card-hi)}
+.lec .lt{flex:1;min-width:0;font-size:.92rem;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.lec.done .lt{color:var(--mute);text-decoration:line-through}
+.badge{
+  flex:none;
+  font-size:.7rem;
+  font-weight:700;
+  padding:2px 7px;
+  border-radius:6px;
+  background:var(--accbg);
+  color:var(--acc);
+}
+
+/* Glassy Buttons */
+.play{
+  flex:none;
+  border:0;
+  background:var(--acc);
+  color:#fff;
+  text-decoration:none;
+  font:600 .82rem Figtree,sans-serif;
+  padding:6px 12px;
+  border-radius:10px;
+  cursor:pointer;
+  box-shadow:0 4px 12px rgba(42,91,215,.25), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .15s ease, opacity .15s ease;
+}
+.play:hover{transform:translateY(-1px);opacity:.92;text-decoration:none;color:#fff}
+.play.pdf{
+  background:var(--card);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  color:var(--acc);
+  border:1.5px solid var(--acc);
+  padding:5px 11px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
+}
+.play.pdf:hover{background:var(--accbg);color:var(--acc)}
+.play.sm{font-size:.78rem;padding:5px 11px;border-radius:8px}
+.play.danger{background:var(--danger);box-shadow:0 4px 12px rgba(214,54,56,.25)}
+.play.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--glass-border);box-shadow:none}
+.play.ghost:hover{background:var(--card-hi);color:var(--ink)}
+
+.reset{
+  margin-top:20px;
+  background:var(--card);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+  border:1px solid var(--glass-border);
+  border-radius:10px;
+  padding:7px 14px;
+  color:var(--mute);
+  cursor:pointer;
+  font:inherit;
+  font-size:.85rem;
+  box-shadow:var(--glass-shadow);
+  transition:background .2s ease, color .2s ease;
+}
+.reset:hover{background:var(--card-hi);color:var(--ink)}
+
+/* Admin Modal */
+.modal-bg{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  background:rgba(10,16,32,.55);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+.modal-bg.open{display:flex}
+.modal{
+  width:100%;
+  max-width:640px;
+  max-height:90vh;
+  overflow-y:auto;
+  background:var(--modal-bg);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  backdrop-filter:blur(24px) saturate(180%);
+  border:1.5px solid var(--glass-border);
+  box-shadow:0 24px 60px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.4);
+  border-radius:22px;
+  padding:20px;
+}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal-head h2{font:800 1.3rem "Bricolage Grotesque",Figtree,sans-serif;margin:0}
+.close-btn{
+  border:1px solid var(--glass-border);
+  background:var(--card);
+  color:var(--ink);
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  font-size:1.25rem;
+  line-height:1;
+  cursor:pointer;
+}
+.close-btn:hover{background:var(--card-hi)}
+.adm-box{
+  background:var(--subcard);
+  border:1px solid var(--glass-border);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:14px;
+}
+.adm-box h3{font:700 .95rem "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:grid;gap:5px;margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+label{font-size:.8rem;font-weight:600;color:var(--mute)}
+input[type=text],input[type=url],input[type=password],select,textarea{
+  width:100%;
+  font:inherit;
+  font-size:.92rem;
+  color:var(--ink);
+  background:var(--card);
+  border:1.5px solid var(--glass-border);
+  border-radius:10px;
+  padding:9px 11px;
+}
+.inline-row{display:flex;gap:8px;align-items:center}
+.inline-row input{flex:1;min-width:0}
+.adm-item{
+  background:var(--card);
+  border:1px solid var(--glass-border);
+  border-radius:12px;
+  padding:10px;
+  display:grid;
+  gap:8px;
+  margin-bottom:8px;
+}
+.adm-item-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.adm-empty{font-size:.86rem;color:var(--mute);margin:0 0 10px}
+.adm-msg{font-size:.85rem;font-weight:600;min-height:1.3em;margin:6px 0 0;color:var(--ok)}
+.adm-msg.err{color:var(--danger)}
+.adm-foot{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:8px}
+.adm-foot-grp{display:flex;gap:8px;flex-wrap:wrap}
+.pin-box{display:grid;gap:10px;max-width:340px;margin:16px auto;text-align:center}
+.pin-box p{margin:0;color:var(--mute);font-size:.9rem}
+
+@media (max-width:540px){
+  .lec-list{margin-left:8px}
+  .grid2{grid-template-columns:1fr}
+  .inline-row{flex-direction:column;align-items:stretch}
+}
+@media (prefers-reduced-motion:reduce){.bar i,.tab,.play,.v-row,.lec,.reset,.admin-open{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <h1>K_PADHAI</h1>
+    <button type="button" class="admin-open" id="openAdmin">Admin Panel</button>
+  </div>
+  <p class="sub">Har subject ke 5 units. Unit ke videos dekho, PDF kholo, aur complete hone par tick karo.</p>
+
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="panel" id="panel" role="tabpanel" aria-live="polite"></section>
+  <button class="reset" id="reset">Meri progress reset karo</button>
+</main>
+
+<!-- Admin Panel Modal -->
+<div class="modal-bg" id="adminModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="modal-head">
+      <h2 id="adminTitle">Admin Panel</h2>
+      <button type="button" class="close-btn" id="closeAdmin" aria-label="Close">&times;</button>
+    </div>
+    <div id="adminBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* Admin PIN yahan se change kar sakte hain */
+  var ADMIN_PIN = "8840";
+
+  function makeUnits(){
+    return [1,2,3,4,5].map(function(n){
+      return {title:"Unit "+n, lectures:[], pdfs:[]};
+    });
+  }
+
+  var DEFAULT_SUBJ = [
+    {id:"eim", name:"EIM", full:"Electrical Instrumentation & Measurement", q:"EIM electrical instrumentation and measurement", units:makeUnits()},
+    {id:"mp", name:"Microprocessor", full:"Microprocessor (8085 / 8086)", q:"microprocessor 8085 8086", units:makeUnits()},
+    {id:"pac", name:"PAC", full:"PAC", q:"PAC", units:makeUnits()}
+  ];
+
+  /* Default EIM Unit 1 Lectures */
+  DEFAULT_SUBJ[0].units[0].lectures = [
+    {id:"eim_u0_l1", title:"Lecture 1", url:"https://drive.google.com/file/d/1YBQ8qdateKenSnWgnRuAgDGnyqGQT7Ow/view?usp=sharing"},
+    {id:"eim_u0_l2", title:"Lecture 2", url:"https://drive.google.com/file/d/1XmaPdiBAow1VXO2eYPZcCqOCJFj8PE1m/view?usp=sharing"},
+    {id:"eim_u0_l3", title:"Lecture 3", url:"https://drive.google.com/file/d/1JV4_kkRCSc5li1suepwdJfH__OKGAQu6/view?usp=sharing"}
+  ];
+
+  var PROG_KEY = "padhai-hub-v3";
+  var DATA_KEY = "padhai-hub-data-v4";
+  var SUBJ = [], P = {}, cur = "eim", openUnits = {};
+  var adminUnlocked = false, admSub = "eim", admUnit = 0, admStatus = {text:"", err:false};
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function cleanUrl(u){
+    u = String(u || "").trim();
+    if(!u || /^javascript:/i.test(u)) return "";
+    if(!/^https?:\/\//i.test(u)) u = "https://" + u;
+    return u;
+  }
+  function uid(prefix){ return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+  function loadAll(){
+    try{
+      var r = localStorage.getItem(PROG_KEY);
+      if(r) P = JSON.parse(r) || {};
+    }catch(e){ P = {}; }
+    try{
+      var d = localStorage.getItem(DATA_KEY);
+      if(d){
+        var parsed = JSON.parse(d);
+        if(Array.isArray(parsed) && parsed.length){ SUBJ = parsed; return; }
+      }
+    }catch(e){}
+    SUBJ = clone(DEFAULT_SUBJ);
+  }
+  function saveProg(){ try{ localStorage.setItem(PROG_KEY, JSON.stringify(P)); }catch(e){} }
+  function saveData(){ try{ localStorage.setItem(DATA_KEY, JSON.stringify(SUBJ)); }catch(e){} }
+
+  function sub(id){ return SUBJ.filter(function(x){ return x.id === id; })[0] || SUBJ[0]; }
+  function done(s){ var d=0; s.units.forEach(function(u,i){ if(P[s.id+"u"+i]) d++; }); return d; }
+  function vSearch(s,i){ return "https://www.youtube.com/results?search_query="+encodeURIComponent(s.q+" unit "+(i+1)+" lecture"); }
+  function pSearch(s,i){ return "https://www.google.com/search?q="+encodeURIComponent(s.q+" unit "+(i+1)+" notes filetype:pdf"); }
+  function lecKey(uk, lec, j){ return uk + "_" + (lec.id || ("l"+j)); }
+
+  function drawTabs(){
+    var h = "";
+    SUBJ.forEach(function(s){
+      h += '<button class="tab" role="tab" data-id="'+esc(s.id)+'" aria-selected="'+(s.id===cur)+'">'
+        + esc(s.name) + '<small>'+done(s)+'/'+s.units.length+' units</small></button>';
+    });
+    document.getElementById("tabs").innerHTML = h;
+  }
+
+  function drawPanel(){
+    var s = sub(cur), d = done(s), total = s.units.length || 1;
+    var h = '<h2>'+esc(s.name)+'</h2><p class="full">'+esc(s.full)+'</p>';
+    h += '<div class="bar"><i style="width:'+Math.round((d/total)*100)+'%"></i></div>';
+    h += '<div class="pct">'+d+' / '+total+' units complete</div><ul>';
+
+    s.units.forEach(function(u,i){
+      var k = s.id+"u"+i, on = !!P[k];
+      var lecs = u.lectures || [], pdfs = u.pdfs || [];
+      var hasLecs = lecs.length > 0, hasPdfs = pdfs.length > 0, hasAny = hasLecs || hasPdfs;
+      if(hasAny && openUnits[k] === undefined) openUnits[k] = true;
+      var isOpen = !!openUnits[k];
+      var uTitle = u.title || ("Unit "+(i+1));
+
+      h += '<li class="unit'+(on?' done':'')+'"><div class="v-row">'
+        + '<input type="checkbox" data-k="'+esc(k)+'" data-si="'+esc(s.id)+'" data-ui="'+i+'" aria-label="'+esc(uTitle)+' complete"'+(on?' checked':'')+'>'
+        + '<span class="t">'+esc(uTitle)+'</span>';
+
+      if(hasLecs){
+        var ld = 0;
+        lecs.forEach(function(lec,j){ if(P[lecKey(k,lec,j)]) ld++; });
+        h += '<button type="button" class="play" data-toggle="'+esc(k)+'" aria-expanded="'+isOpen+'">Lectures ('+ld+'/'+lecs.length+') '+(isOpen?'▴':'▾')+'</button>';
+      } else {
+        h += '<a class="play" href="'+vSearch(s,i)+'" target="_blank" rel="noopener noreferrer">Videos</a>';
+      }
+
+      if(pdfs.length === 1){
+        h += '<a class="play pdf" href="'+esc(pdfs[0].url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(pdfs[0].title)+'">PDF</a>';
+      } else if(pdfs.length > 1){
+        h += '<button type="button" class="play pdf" data-toggle="'+esc(k)+'">PDFs ('+pdfs.length+') '+(isOpen?'▴':'▾')+'</button>';
+      } else {
+        h += '<a class="play pdf" href="'+pSearch(s,i)+'" target="_blank" rel="noopener noreferrer">PDF</a>';
+      }
+      h += '</div>';
+
+      if(hasAny){
+        h += '<div class="lec-list'+(isOpen?' open':'')+'">';
+        if(hasLecs){
+          h += '<div class="sub-head">Videos</div><ul>';
+          lecs.forEach(function(lec,j){
+            var lk = lecKey(k,lec,j), lon = !!P[lk];
+            h += '<li class="lec'+(lon?' done':'')+'">'
+              + '<input type="checkbox" data-lk="'+esc(lk)+'" data-uk="'+esc(k)+'" data-si="'+esc(s.id)+'" data-ui="'+i+'" aria-label="'+esc(lec.title)+' complete"'+(lon?' checked':'')+'>'
+              + '<span class="lt">'+esc(lec.title)+'</span>'
+              + '<a class="play sm" href="'+esc(lec.url)+'" target="_blank" rel="noopener noreferrer">Watch</a>'
+              + '</li>';
+          });
+          h += '</ul>';
+        }
+        if(hasPdfs){
+          h += '<div class="sub-head'+(hasLecs?' pdf-head':'')+'">PDF Notes</div><ul>';
+          pdfs.forEach(function(pdf){
+            h += '<li class="lec">'
+              + '<span class="badge">PDF</span>'
+              + '<span class="lt">'+esc(pdf.title)+'</span>'
+              + '<a class="play pdf sm" href="'+esc(pdf.url)+'" target="_blank" rel="noopener noreferrer">Open</a>'
+              + '</li>';
+          });
+          h += '</ul>';
+        }
+        h += '</div>';
+      }
+      h += '</li>';
+    });
+    h += '</ul>';
+    document.getElementById("panel").innerHTML = h;
+  }
+
+  function draw(){ drawTabs(); drawPanel(); }
+
+  /* Main Events */
+  document.getElementById("tabs").addEventListener("click",function(e){
+    var b = e.target.closest(".tab"); if(!b) return;
+    cur = b.dataset.id; draw();
+  });
+
+  document.getElementById("panel").addEventListener("click",function(e){
+    var t = e.target.closest("[data-toggle]"); if(!t) return;
+    var k = t.dataset.toggle;
+    openUnits[k] = !openUnits[k];
+    drawPanel();
+  });
+
+  document.getElementById("panel").addEventListener("change",function(e){
+    var d = e.target.dataset;
+    if(d.lk){
+      var s = sub(d.si), u = s.units[parseInt(d.ui,10)], uk = d.uk;
+      if(e.target.checked) P[d.lk] = 1; else delete P[d.lk];
+      var allDone = u.lectures.length > 0 && u.lectures.every(function(lec,j){ return !!P[lecKey(uk,lec,j)]; });
+      if(allDone) P[uk] = 1; else delete P[uk];
+      saveProg(); draw();
+      return;
+    }
+    if(d.k){
+      var s = sub(d.si), u = s.units[parseInt(d.ui,10)], uk = d.k;
+      if(e.target.checked){
+        P[uk] = 1;
+        u.lectures.forEach(function(lec,j){ P[lecKey(uk,lec,j)] = 1; });
+      } else {
+        delete P[uk];
+        u.lectures.forEach(function(lec,j){ delete P[lecKey(uk,lec,j)]; });
+      }
+      saveProg(); draw();
+    }
+  });
+
+  document.getElementById("reset").addEventListener("click",function(){
+    if(this.dataset.sure){
+      P = {}; saveProg(); delete this.dataset.sure;
+      this.textContent = "Meri progress reset karo"; draw();
+    } else {
+      this.dataset.sure = "1";
+      this.textContent = "Pakka? Dobara tap karo";
+    }
+  });
+
+  /* ================= ADMIN PANEL ================= */
+  var modal = document.getElementById("adminModal");
+  var adminBody = document.getElementById("adminBody");
+
+  function setStatus(text, isErr){
+    admStatus = {text:text || "", err:!!isErr};
+  }
+
+  function openAdmin(){
+    admSub = cur;
+    admUnit = 0;
+    setStatus("");
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden","false");
+    renderAdmin();
+  }
+  function closeAdmin(){
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden","true");
+  }
+
+  function renderAdmin(){
+    if(!adminUnlocked){
+      adminBody.innerHTML =
+        '<form class="pin-box" id="pinForm">'
+        + '<p>Admin Panel kholne ke liye PIN daalo (Default: <strong>1234</strong>)</p>'
+        + '<input type="password" id="pinInput" placeholder="Admin PIN" autocomplete="off" required>'
+        + '<button type="submit" class="play">Unlock Admin Panel</button>'
+        + '<div class="adm-msg'+(admStatus.err?' err':'')+'">'+esc(admStatus.text)+'</div>'
+        + '</form>';
+      var inp = document.getElementById("pinInput");
+      if(inp) inp.focus();
+      return;
+    }
+
+    var s = sub(admSub);
+    if(!s.units[admUnit]) admUnit = 0;
+    var u = s.units[admUnit];
+    var h = '';
+
+    /* Subject & Unit Selector */
+    h += '<div class="adm-box"><div class="grid2">';
+    h += '<div class="field"><label for="admSubSel">Subject chuno</label><select id="admSubSel">';
+    SUBJ.forEach(function(item){
+      h += '<option value="'+esc(item.id)+'"'+(item.id===s.id?' selected':'')+'>'+esc(item.name)+' — '+esc(item.full)+'</option>';
+    });
+    h += '</select></div>';
+
+    h += '<div class="field"><label for="admUnitSel">Unit chuno</label><select id="admUnitSel">';
+    s.units.forEach(function(unitItem,idx){
+      h += '<option value="'+idx+'"'+(idx===admUnit?' selected':'')+'>'+esc(unitItem.title || ('Unit '+(idx+1)))+'</option>';
+    });
+    h += '</select></div></div>';
+
+    /* Rename Subject & Unit */
+    h += '<div class="grid2" style="margin-top:10px">';
+    h += '<div class="field"><label for="editSubName">Subject Name</label>'
+      + '<div class="inline-row"><input type="text" id="editSubName" value="'+esc(s.name)+'" placeholder="e.g. EIM">'
+      + '<button type="button" class="play sm" id="saveSubName">Save</button></div></div>';
+    h += '<div class="field"><label for="editUnitName">Unit Name</label>'
+      + '<div class="inline-row"><input type="text" id="editUnitName" value="'+esc(u.title)+'" placeholder="e.g. Unit 1: Basics">'
+      + '<button type="button" class="play sm" id="saveUnitName">Save</button></div></div>';
+    h += '</div></div>';
+
+    /* Videos Manager */
+    h += '<div class="adm-box"><h3>Videos / Lectures ('+u.lectures.length+')</h3>';
+    if(!u.lectures.length){
+      h += '<p class="adm-empty">Is unit mein abhi koi video link nahi hai.</p>';
+    } else {
+      u.lectures.forEach(function(lec,idx){
+        h += '<div class="adm-item" data-type="lec" data-idx="'+idx+'">'
+          + '<input type="text" class="ed-title" value="'+esc(lec.title)+'" placeholder="Video ka naam (e.g. Lecture 1)">'
+          + '<input type="url" class="ed-url" value="'+esc(lec.url)+'" placeholder="Video link (Drive / YouTube)">'
+          + '<div class="adm-item-actions">'
+          + '<button type="button" class="play sm" data-act="save-item">Save Changes</button>'
+          + '<button type="button" class="play sm danger" data-act="del-item">Delete</button>'
+          + '</div></div>';
+      });
+    }
+    h += '<form id="addLecForm" class="field" style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px">'
+      + '<label>Naya Video Add Karo</label>'
+      + '<input type="text" id="newLecTitle" placeholder="Video Name (e.g. Lecture '+(u.lectures.length+1)+')" required>'
+      + '<input type="url" id="newLecUrl" placeholder="Video Link paste karo (Drive / YouTube)" required>'
+      + '<div><button type="submit" class="play sm">+ Add Video</button></div>'
+      + '</form></div>';
+
+    /* PDFs Manager */
+    h += '<div class="adm-box"><h3>PDF Notes ('+u.pdfs.length+')</h3>';
+    if(!u.pdfs.length){
+      h += '<p class="adm-empty">Is unit mein abhi koi PDF link nahi hai.</p>';
+    } else {
+      u.pdfs.forEach(function(pdf,idx){
+        h += '<div class="adm-item" data-type="pdf" data-idx="'+idx+'">'
+          + '<input type="text" class="ed-title" value="'+esc(pdf.title)+'" placeholder="PDF ka naam (e.g. Unit 1 Notes)">'
+          + '<input type="url" class="ed-url" value="'+esc(pdf.url)+'" placeholder="PDF link (Drive / Direct PDF)">'
+          + '<div class="adm-item-actions">'
+          + '<button type="button" class="play sm" data-act="save-item">Save Changes</button>'
+          + '<button type="button" class="play sm danger" data-act="del-item">Delete</button>'
+          + '</div></div>';
+      });
+    }
+    h += '<form id="addPdfForm" class="field" style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px">'
+      + '<label>Naya PDF Add Karo</label>'
+      + '<input type="text" id="newPdfTitle" placeholder="PDF Name (e.g. Unit '+(admUnit+1)+' Handwritten Notes)" required>'
+      + '<input type="url" id="newPdfUrl" placeholder="PDF Link paste karo (Google Drive / URL)" required>'
+      + '<div><button type="submit" class="play pdf sm">+ Add PDF</button></div>'
+      + '</form></div>';
+
+    /* Status & Backup Controls */
+    h += '<div class="adm-msg'+(admStatus.err?' err':'')+'">'+esc(admStatus.text)+'</div>';
+    h += '<div class="adm-foot">'
+      + '<div class="adm-foot-grp">'
+      + '<button type="button" class="play ghost sm" id="copyJson">Copy Backup JSON</button>'
+      + '<button type="button" class="play ghost sm" id="importJson">Import JSON</button>'
+      + '</div>'
+      + '<button type="button" class="play danger sm" id="resetDefaultData">Reset Default Links</button>'
+      + '</div>';
+
+    adminBody.innerHTML = h;
+  }
+
+  document.getElementById("openAdmin").addEventListener("click", openAdmin);
+  document.getElementById("closeAdmin").addEventListener("click", closeAdmin);
+  modal.addEventListener("click", function(e){ if(e.target === modal) closeAdmin(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && modal.classList.contains("open")) closeAdmin(); });
+
+  adminBody.addEventListener("change", function(e){
+    if(e.target.id === "admSubSel"){
+      admSub = e.target.value;
+      cur = admSub;
+      admUnit = 0;
+      setStatus("");
+      draw(); renderAdmin();
+    } else if(e.target.id === "admUnitSel"){
+      admUnit = parseInt(e.target.value, 10) || 0;
+      setStatus("");
+      renderAdmin();
+    }
+  });
+
+  adminBody.addEventListener("submit", function(e){
+    e.preventDefault();
+    if(e.target.id === "pinForm"){
+      var val = document.getElementById("pinInput").value.trim();
+      if(val === ADMIN_PIN){
+        adminUnlocked = true;
+        setStatus("Admin Panel unlocked!");
+        renderAdmin();
+      } else {
+        setStatus("Galat PIN! Dobara try karo.", true);
+        renderAdmin();
+      }
+      return;
+    }
+
+    var s = sub(admSub), u = s.units[admUnit];
+    if(e.target.id === "addLecForm"){
+      var title = document.getElementById("newLecTitle").value.trim();
+      var url = cleanUrl(document.getElementById("newLecUrl").value);
+      if(!title || !url){ setStatus("Sahi video name aur link daalo.", true); renderAdmin(); return; }
+      u.lectures.push({id:uid("lec"), title:title, url:url});
+      openUnits[s.id+"u"+admUnit] = true;
+      saveData(); draw();
+      setStatus('"'+title+'" add ho gaya!');
+      renderAdmin();
+      return;
+    }
+
+    if(e.target.id === "addPdfForm"){
+      var pTitle = document.getElementById("newPdfTitle").value.trim();
+      var pUrl = cleanUrl(document.getElementById("newPdfUrl").value);
+      if(!pTitle || !pUrl){ setStatus("Sahi PDF name aur link daalo.", true); renderAdmin(); return; }
+      u.pdfs.push({id:uid("pdf"), title:pTitle, url:pUrl});
+      openUnits[s.id+"u"+admUnit] = true;
+      saveData(); draw();
+      setStatus('"'+pTitle+'" PDF add ho gaya!');
+      renderAdmin();
+    }
+  });
+
+  adminBody.addEventListener("click", function(e){
+    var s = sub(admSub), u = s.units[admUnit];
+
+    if(e.target.id === "saveSubName"){
+      var nm = document.getElementById("editSubName").value.trim();
+      if(!nm){ setStatus("Subject name khali nahi ho sakta.", true); renderAdmin(); return; }
+      s.name = nm;
+      saveData(); draw();
+      setStatus("Subject name update ho gaya!");
+      renderAdmin();
+      return;
+    }
+
+    if(e.target.id === "saveUnitName"){
+      var unm = document.getElementById("editUnitName").value.trim();
+      if(!unm){ setStatus("Unit name khali nahi ho sakta.", true); renderAdmin(); return; }
+      u.title = unm;
+      saveData(); draw();
+      setStatus("Unit name update ho gaya!");
+      renderAdmin();
+      return;
+    }
+
+    var itemBox = e.target.closest(".adm-item");
+    if(itemBox){
+      var type = itemBox.dataset.type;
+      var idx = parseInt(itemBox.dataset.idx, 10);
+      var list = type === "lec" ? u.lectures : u.pdfs;
+      var act = e.target.dataset.act;
+
+      if(act === "save-item"){
+        var tVal = itemBox.querySelector(".ed-title").value.trim();
+        var uVal = cleanUrl(itemBox.querySelector(".ed-url").value);
+        if(!tVal || !uVal){ setStatus("Name aur valid link dono zaroori hain.", true); renderAdmin(); return; }
+        list[idx].title = tVal;
+        list[idx].url = uVal;
+        saveData(); draw();
+        setStatus("Changes save ho gaye!");
+        renderAdmin();
+      } else if(act === "del-item"){
+        var removed = list.splice(idx, 1)[0];
+        saveData(); draw();
+        setStatus('"'+(removed ? removed.title : "Item")+'" delete ho gaya.');
+        renderAdmin();
+      }
+      return;
+    }
+
+    if(e.target.id === "copyJson"){
+      var jsonStr = JSON.stringify(SUBJ, null, 2);
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(jsonStr).then(function(){
+          setStatus("Backup JSON copy ho gaya! Kisi aur device mein Import kar sakte ho.");
+          renderAdmin();
+        }, function(){
+          window.prompt("Ye JSON copy kar lo:", jsonStr);
+        });
+      } else {
+        window.prompt("Ye JSON copy kar lo:", jsonStr);
+      }
+      return;
+    }
+
+    if(e.target.id === "importJson"){
+      var raw = window.prompt("Backup JSON yahan paste karo:");
+      if(!raw) return;
+      try{
+        var parsed = JSON.parse(raw);
+        if(!Array.isArray(parsed) || !parsed.length) throw new Error("Invalid");
+        SUBJ = parsed;
+        cur = SUBJ[0].id;
+        admSub = cur;
+        admUnit = 0;
+        saveData(); draw();
+        setStatus("Data successfully import ho gaya!");
+      }catch(err){
+        setStatus("Invalid JSON format.", true);
+      }
+      renderAdmin();
+      return;
+    }
+
+    if(e.target.id === "resetDefaultData"){
+      if(e.target.dataset.sure){
+        SUBJ = clone(DEFAULT_SUBJ);
+        saveData(); draw();
+        setStatus("Default links restore ho gaye.");
+        renderAdmin();
+      } else {
+        e.target.dataset.sure = "1";
+        e.target.textContent = "Pakka? Dobara tap karo";
+      }
+    }
+  });
+
+  loadAll();
+  draw();
+})();
+</script>
+</body>
+</html>
