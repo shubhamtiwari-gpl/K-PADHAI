@@ -2,8 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8">
-<title>k-padhai</title>
-<meta name="claude:search" content="A study website for three engineering subjects: EIM, Microprocessor and PAC. Students save YouTube lecture links, mark videos as watched and write notes per subject. Looks like a simple study tracker or playlist organiser.">
+<title>K-Padhai</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -181,6 +180,17 @@ li.unit{border-top:1px solid var(--line);padding:6px 0}
 .v-row input,.lec input{width:20px;height:20px;accent-color:var(--acc);flex:none;cursor:pointer}
 .t{flex:1;min-width:110px;overflow-wrap:anywhere;font-weight:600}
 li.unit.done .v-row .t{color:var(--mute);text-decoration:line-through}
+.empty-pill{
+  flex:none;
+  font-size:.78rem;
+  font-weight:600;
+  color:var(--mute);
+  background:var(--subcard);
+  border:1px solid var(--line);
+  padding:4px 10px;
+  border-radius:9px;
+  user-select:none;
+}
 
 /* Nested Lecture & PDF Drawer */
 .lec-list{
@@ -398,9 +408,9 @@ input[type=text],input[type=url],input[type=password],select,textarea{
   }
 
   var DEFAULT_SUBJ = [
-    {id:"eim", name:"EIM", full:"Electrical Instrumentation & Measurement", q:"EIM electrical instrumentation and measurement", units:makeUnits()},
-    {id:"mp", name:"Microprocessor", full:"Microprocessor (8085 / 8086)", q:"microprocessor 8085 8086", units:makeUnits()},
-    {id:"pac", name:"PAC", full:"PAC", q:"PAC", units:makeUnits()}
+    {id:"eim", name:"EIM", full:"Electrical Instrumentation & Measurement", units:makeUnits()},
+    {id:"mp", name:"Microprocessor", full:"Microprocessor (8085 / 8086)", units:makeUnits()},
+    {id:"pac", name:"PAC", full:"PAC", units:makeUnits()}
   ];
 
   /* Default EIM Unit 1 Lectures (Video + PDF saath mein) */
@@ -431,7 +441,7 @@ input[type=text],input[type=url],input[type=password],select,textarea{
       id:"eim_u1_l1",
       title:"Lecture 1",
       url:"https://drive.google.com/file/d/1_emSkYf0_GBdalcoDEuE5RUYOnkCGUj9/view?usp=sharing",
-      pdf:""
+      pdf:"https://drive.google.com/file/d/1yFmyfe5xbJjoxyG9vgqo_t3OuU5sPi-d/view?usp=sharing"
     }
   ];
 
@@ -473,8 +483,6 @@ input[type=text],input[type=url],input[type=password],select,textarea{
 
   function sub(id){ return SUBJ.filter(function(x){ return x.id === id; })[0] || SUBJ[0]; }
   function done(s){ var d=0; s.units.forEach(function(u,i){ if(P[s.id+"u"+i]) d++; }); return d; }
-  function vSearch(s,i){ return "https://www.youtube.com/results?search_query="+encodeURIComponent(s.q+" unit "+(i+1)+" lecture"); }
-  function pSearch(s,i){ return "https://www.google.com/search?q="+encodeURIComponent(s.q+" unit "+(i+1)+" notes filetype:pdf"); }
   function lecKey(uk, lec, j){ return uk + "_" + (lec.id || ("l"+j)); }
 
   function drawTabs(){
@@ -508,17 +516,17 @@ input[type=text],input[type=url],input[type=password],select,textarea{
         var ld = 0;
         lecs.forEach(function(lec,j){ if(P[lecKey(k,lec,j)]) ld++; });
         h += '<button type="button" class="play" data-toggle="'+esc(k)+'" aria-expanded="'+isOpen+'">Lectures ('+ld+'/'+lecs.length+') '+(isOpen?'▴':'▾')+'</button>';
-      } else {
-        h += '<a class="play" href="#" target="_blank" rel="noopener noreferrer">Videos</a>';
       }
 
-      // if(pdfs.length === 1){
-      //   h += '<a class="play pdf" href="'+esc(pdfs[0].url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(pdfs[0].title)+'">PDF</a>';
-      // } else if(pdfs.length > 1){
-      //   h += '<button type="button" class="play pdf" data-toggle="'+esc(k)+'">PDFs ('+pdfs.length+') '+(isOpen?'▴':'▾')+'</button>';
-      // } else {
-      //   h += '<a class="play pdf" href="#" target="_blank" rel="noopener noreferrer">PDF</a>';
-      // }
+      if(pdfs.length === 1 && pdfs[0].url){
+        h += '<a class="play pdf" href="'+esc(pdfs[0].url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(pdfs[0].title)+'">Unit PDF</a>';
+      } else if(pdfs.length > 1){
+        h += '<button type="button" class="play pdf" data-toggle="'+esc(k)+'">Unit PDFs ('+pdfs.length+') '+(isOpen?'▴':'▾')+'</button>';
+      }
+
+      if(!hasAny){
+        h += '<span class="empty-pill">Not added</span>';
+      }
       h += '</div>';
 
       if(hasAny){
@@ -531,7 +539,7 @@ input[type=text],input[type=url],input[type=password],select,textarea{
               + '<input type="checkbox" data-lk="'+esc(lk)+'" data-uk="'+esc(k)+'" data-si="'+esc(s.id)+'" data-ui="'+i+'" aria-label="'+esc(lec.title)+' complete"'+(lon?' checked':'')+'>'
               + '<span class="lt">'+esc(lec.title)+'</span>'
               + '<div class="lec-acts">'
-              + '<a class="play sm" href="'+esc(lec.url)+'" target="_blank" rel="noopener noreferrer">Watch</a>'
+              + (lec.url ? '<a class="play sm" href="'+esc(lec.url)+'" target="_blank" rel="noopener noreferrer">Watch</a>' : '')
               + (lec.pdf ? '<a class="play pdf sm" href="'+esc(lec.pdf)+'" target="_blank" rel="noopener noreferrer">PDF</a>' : '')
               + '</div>'
               + '</li>';
@@ -541,6 +549,7 @@ input[type=text],input[type=url],input[type=password],select,textarea{
         if(hasPdfs){
           h += '<div class="sub-head'+(hasLecs?' pdf-head':'')+'">Extra Unit PDFs</div><ul>';
           pdfs.forEach(function(pdf){
+            if(!pdf.url) return;
             h += '<li class="lec">'
               + '<span class="badge">PDF</span>'
               + '<span class="lt">'+esc(pdf.title)+'</span>'
