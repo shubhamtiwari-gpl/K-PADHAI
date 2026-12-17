@@ -214,6 +214,7 @@ li.unit.done .v-row .t{color:var(--mute);text-decoration:line-through}
 .lec:hover{background:var(--card-hi)}
 .lec .lt{flex:1;min-width:0;font-size:.92rem;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .lec.done .lt{color:var(--mute);text-decoration:line-through}
+.lec-acts{display:flex;gap:6px;align-items:center;flex:none}
 .badge{
   flex:none;
   font-size:.7rem;
@@ -227,12 +228,12 @@ li.unit.done .v-row .t{color:var(--mute);text-decoration:line-through}
 /* Glassy Buttons */
 .play{
   flex:none;
-  border:0;
+  border:1.5px solid transparent;
   background:var(--acc);
   color:#fff;
   text-decoration:none;
   font:600 .82rem Figtree,sans-serif;
-  padding:6px 12px;
+  padding:5px 12px;
   border-radius:10px;
   cursor:pointer;
   box-shadow:0 4px 12px rgba(42,91,215,.25), inset 0 1px 0 rgba(255,255,255,.35);
@@ -245,11 +246,10 @@ li.unit.done .v-row .t{color:var(--mute);text-decoration:line-through}
   backdrop-filter:blur(8px);
   color:var(--acc);
   border:1.5px solid var(--acc);
-  padding:5px 11px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4);
 }
 .play.pdf:hover{background:var(--accbg);color:var(--acc)}
-.play.sm{font-size:.78rem;padding:5px 11px;border-radius:8px}
+.play.sm{font-size:.78rem;padding:4px 10px;border-radius:8px}
 .play.danger{background:var(--danger);box-shadow:0 4px 12px rgba(214,54,56,.25)}
 .play.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--glass-border);box-shadow:none}
 .play.ghost:hover{background:var(--card-hi);color:var(--ink)}
@@ -389,7 +389,7 @@ input[type=text],input[type=url],input[type=password],select,textarea{
 <script>
 (function(){
   /* Admin PIN yahan se change kar sakte hain */
-  var ADMIN_PIN = "8840";
+  var ADMIN_PIN = "1234";
 
   function makeUnits(){
     return [1,2,3,4,5].map(function(n){
@@ -403,15 +403,40 @@ input[type=text],input[type=url],input[type=password],select,textarea{
     {id:"pac", name:"PAC", full:"PAC", q:"PAC", units:makeUnits()}
   ];
 
-  /* Default EIM Unit 1 Lectures */
+  /* Default EIM Unit 1 Lectures (Video + PDF saath mein) */
   DEFAULT_SUBJ[0].units[0].lectures = [
-    {id:"eim_u0_l1", title:"Lecture 1", url:"https://drive.google.com/file/d/1YBQ8qdateKenSnWgnRuAgDGnyqGQT7Ow/view?usp=sharing"},
-    {id:"eim_u0_l2", title:"Lecture 2", url:"https://drive.google.com/file/d/1XmaPdiBAow1VXO2eYPZcCqOCJFj8PE1m/view?usp=sharing"},
-    {id:"eim_u0_l3", title:"Lecture 3", url:"https://drive.google.com/file/d/1JV4_kkRCSc5li1suepwdJfH__OKGAQu6/view?usp=sharing"}
+    {
+      id:"eim_u0_l1",
+      title:"Lecture 1",
+      url:"https://drive.google.com/file/d/1YBQ8qdateKenSnWgnRuAgDGnyqGQT7Ow/view?usp=sharing",
+      pdf:"https://drive.google.com/file/d/1b90XiRn5hFAIS6kduD8xJObWdmfPLtwT/view?usp=drive_link"
+    },
+    {
+      id:"eim_u0_l2",
+      title:"Lecture 2",
+      url:"https://drive.google.com/file/d/1XmaPdiBAow1VXO2eYPZcCqOCJFj8PE1m/view?usp=sharing",
+      pdf:"https://drive.google.com/file/d/10ryeP3D4pOpWeEVbrbZ-e2sW5HG9ity7/view?usp=drive_link"
+    },
+    {
+      id:"eim_u0_l3",
+      title:"Lecture 3",
+      url:"https://drive.google.com/file/d/1JV4_kkRCSc5li1suepwdJfH__OKGAQu6/view?usp=sharing",
+      pdf:"https://drive.google.com/file/d/11uN7ykyYro613v5m__QG6KyhKeeesEGY/view?usp=drive_link"
+    }
+  ];
+
+  /* Default EIM Unit 2 Lectures */
+  DEFAULT_SUBJ[0].units[1].lectures = [
+    {
+      id:"eim_u1_l1",
+      title:"Lecture 1",
+      url:"https://drive.google.com/file/d/1_emSkYf0_GBdalcoDEuE5RUYOnkCGUj9/view?usp=sharing",
+      pdf:""
+    }
   ];
 
   var PROG_KEY = "padhai-hub-v3";
-  var DATA_KEY = "padhai-hub-data-v4";
+  var DATA_KEY = "padhai-hub-data-v7";
   var SUBJ = [], P = {}, cur = "eim", openUnits = {};
   var adminUnlocked = false, admSub = "eim", admUnit = 0, admStatus = {text:"", err:false};
 
@@ -484,34 +509,37 @@ input[type=text],input[type=url],input[type=password],select,textarea{
         lecs.forEach(function(lec,j){ if(P[lecKey(k,lec,j)]) ld++; });
         h += '<button type="button" class="play" data-toggle="'+esc(k)+'" aria-expanded="'+isOpen+'">Lectures ('+ld+'/'+lecs.length+') '+(isOpen?'▴':'▾')+'</button>';
       } else {
-        h += '<a class="play" href="'+vSearch(s,i)+'" target="_blank" rel="noopener noreferrer">Videos</a>';
+        h += '<a class="play" href="#" target="_blank" rel="noopener noreferrer">Videos</a>';
       }
 
-      if(pdfs.length === 1){
-        h += '<a class="play pdf" href="'+esc(pdfs[0].url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(pdfs[0].title)+'">PDF</a>';
-      } else if(pdfs.length > 1){
-        h += '<button type="button" class="play pdf" data-toggle="'+esc(k)+'">PDFs ('+pdfs.length+') '+(isOpen?'▴':'▾')+'</button>';
-      } else {
-        h += '<a class="play pdf" href="'+pSearch(s,i)+'" target="_blank" rel="noopener noreferrer">PDF</a>';
-      }
+      // if(pdfs.length === 1){
+      //   h += '<a class="play pdf" href="'+esc(pdfs[0].url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(pdfs[0].title)+'">PDF</a>';
+      // } else if(pdfs.length > 1){
+      //   h += '<button type="button" class="play pdf" data-toggle="'+esc(k)+'">PDFs ('+pdfs.length+') '+(isOpen?'▴':'▾')+'</button>';
+      // } else {
+      //   h += '<a class="play pdf" href="#" target="_blank" rel="noopener noreferrer">PDF</a>';
+      // }
       h += '</div>';
 
       if(hasAny){
         h += '<div class="lec-list'+(isOpen?' open':'')+'">';
         if(hasLecs){
-          h += '<div class="sub-head">Videos</div><ul>';
+          h += '<div class="sub-head">Lectures</div><ul>';
           lecs.forEach(function(lec,j){
             var lk = lecKey(k,lec,j), lon = !!P[lk];
             h += '<li class="lec'+(lon?' done':'')+'">'
               + '<input type="checkbox" data-lk="'+esc(lk)+'" data-uk="'+esc(k)+'" data-si="'+esc(s.id)+'" data-ui="'+i+'" aria-label="'+esc(lec.title)+' complete"'+(lon?' checked':'')+'>'
               + '<span class="lt">'+esc(lec.title)+'</span>'
+              + '<div class="lec-acts">'
               + '<a class="play sm" href="'+esc(lec.url)+'" target="_blank" rel="noopener noreferrer">Watch</a>'
+              + (lec.pdf ? '<a class="play pdf sm" href="'+esc(lec.pdf)+'" target="_blank" rel="noopener noreferrer">PDF</a>' : '')
+              + '</div>'
               + '</li>';
           });
           h += '</ul>';
         }
         if(hasPdfs){
-          h += '<div class="sub-head'+(hasLecs?' pdf-head':'')+'">PDF Notes</div><ul>';
+          h += '<div class="sub-head'+(hasLecs?' pdf-head':'')+'">Extra Unit PDFs</div><ul>';
           pdfs.forEach(function(pdf){
             h += '<li class="lec">'
               + '<span class="badge">PDF</span>'
@@ -641,15 +669,16 @@ input[type=text],input[type=url],input[type=password],select,textarea{
       + '<button type="button" class="play sm" id="saveUnitName">Save</button></div></div>';
     h += '</div></div>';
 
-    /* Videos Manager */
-    h += '<div class="adm-box"><h3>Videos / Lectures ('+u.lectures.length+')</h3>';
+    /* Lectures Manager (Video + Lecture PDF) */
+    h += '<div class="adm-box"><h3>Lectures (Video + PDF) ('+u.lectures.length+')</h3>';
     if(!u.lectures.length){
-      h += '<p class="adm-empty">Is unit mein abhi koi video link nahi hai.</p>';
+      h += '<p class="adm-empty">Is unit mein abhi koi lecture nahi hai.</p>';
     } else {
       u.lectures.forEach(function(lec,idx){
         h += '<div class="adm-item" data-type="lec" data-idx="'+idx+'">'
-          + '<input type="text" class="ed-title" value="'+esc(lec.title)+'" placeholder="Video ka naam (e.g. Lecture 1)">'
-          + '<input type="url" class="ed-url" value="'+esc(lec.url)+'" placeholder="Video link (Drive / YouTube)">'
+          + '<input type="text" class="ed-title" value="'+esc(lec.title)+'" placeholder="Lecture Name (e.g. Lecture 1)">'
+          + '<input type="url" class="ed-url" value="'+esc(lec.url)+'" placeholder="Video Link (Drive / YouTube)">'
+          + '<input type="url" class="ed-pdf" value="'+esc(lec.pdf || "")+'" placeholder="Lecture PDF Link (Optional)">'
           + '<div class="adm-item-actions">'
           + '<button type="button" class="play sm" data-act="save-item">Save Changes</button>'
           + '<button type="button" class="play sm danger" data-act="del-item">Delete</button>'
@@ -657,20 +686,21 @@ input[type=text],input[type=url],input[type=password],select,textarea{
       });
     }
     h += '<form id="addLecForm" class="field" style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px">'
-      + '<label>Naya Video Add Karo</label>'
-      + '<input type="text" id="newLecTitle" placeholder="Video Name (e.g. Lecture '+(u.lectures.length+1)+')" required>'
+      + '<label>Naya Lecture Add Karo</label>'
+      + '<input type="text" id="newLecTitle" placeholder="Lecture Name (e.g. Lecture '+(u.lectures.length+1)+')" required>'
       + '<input type="url" id="newLecUrl" placeholder="Video Link paste karo (Drive / YouTube)" required>'
-      + '<div><button type="submit" class="play sm">+ Add Video</button></div>'
+      + '<input type="url" id="newLecPdf" placeholder="Is lecture ka PDF Link (Optional)">'
+      + '<div><button type="submit" class="play sm">+ Add Lecture</button></div>'
       + '</form></div>';
 
-    /* PDFs Manager */
-    h += '<div class="adm-box"><h3>PDF Notes ('+u.pdfs.length+')</h3>';
+    /* Extra Unit-Level PDFs Manager */
+    h += '<div class="adm-box"><h3>Extra Unit PDFs ('+u.pdfs.length+')</h3>';
     if(!u.pdfs.length){
-      h += '<p class="adm-empty">Is unit mein abhi koi PDF link nahi hai.</p>';
+      h += '<p class="adm-empty">Is unit mein koi extra unit PDF nahi hai.</p>';
     } else {
       u.pdfs.forEach(function(pdf,idx){
         h += '<div class="adm-item" data-type="pdf" data-idx="'+idx+'">'
-          + '<input type="text" class="ed-title" value="'+esc(pdf.title)+'" placeholder="PDF ka naam (e.g. Unit 1 Notes)">'
+          + '<input type="text" class="ed-title" value="'+esc(pdf.title)+'" placeholder="PDF ka naam (e.g. Complete Unit Notes)">'
           + '<input type="url" class="ed-url" value="'+esc(pdf.url)+'" placeholder="PDF link (Drive / Direct PDF)">'
           + '<div class="adm-item-actions">'
           + '<button type="button" class="play sm" data-act="save-item">Save Changes</button>'
@@ -679,10 +709,10 @@ input[type=text],input[type=url],input[type=password],select,textarea{
       });
     }
     h += '<form id="addPdfForm" class="field" style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px">'
-      + '<label>Naya PDF Add Karo</label>'
-      + '<input type="text" id="newPdfTitle" placeholder="PDF Name (e.g. Unit '+(admUnit+1)+' Handwritten Notes)" required>'
+      + '<label>Extra Unit PDF Add Karo</label>'
+      + '<input type="text" id="newPdfTitle" placeholder="PDF Name (e.g. Unit '+(admUnit+1)+' Full Notes)" required>'
       + '<input type="url" id="newPdfUrl" placeholder="PDF Link paste karo (Google Drive / URL)" required>'
-      + '<div><button type="submit" class="play pdf sm">+ Add PDF</button></div>'
+      + '<div><button type="submit" class="play pdf sm">+ Add Unit PDF</button></div>'
       + '</form></div>';
 
     /* Status & Backup Controls */
@@ -736,8 +766,10 @@ input[type=text],input[type=url],input[type=password],select,textarea{
     if(e.target.id === "addLecForm"){
       var title = document.getElementById("newLecTitle").value.trim();
       var url = cleanUrl(document.getElementById("newLecUrl").value);
-      if(!title || !url){ setStatus("Sahi video name aur link daalo.", true); renderAdmin(); return; }
-      u.lectures.push({id:uid("lec"), title:title, url:url});
+      var pdfRaw = document.getElementById("newLecPdf").value.trim();
+      var pdf = pdfRaw ? cleanUrl(pdfRaw) : "";
+      if(!title || !url){ setStatus("Sahi lecture name aur video link daalo.", true); renderAdmin(); return; }
+      u.lectures.push({id:uid("lec"), title:title, url:url, pdf:pdf});
       openUnits[s.id+"u"+admUnit] = true;
       saveData(); draw();
       setStatus('"'+title+'" add ho gaya!');
@@ -793,6 +825,11 @@ input[type=text],input[type=url],input[type=password],select,textarea{
         if(!tVal || !uVal){ setStatus("Name aur valid link dono zaroori hain.", true); renderAdmin(); return; }
         list[idx].title = tVal;
         list[idx].url = uVal;
+        if(type === "lec"){
+          var pInput = itemBox.querySelector(".ed-pdf");
+          var pRaw = pInput ? pInput.value.trim() : "";
+          list[idx].pdf = pRaw ? cleanUrl(pRaw) : "";
+        }
         saveData(); draw();
         setStatus("Changes save ho gaye!");
         renderAdmin();
