@@ -155,6 +155,27 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
 .pin-box{display:grid;gap:10px;max-width:340px;margin:16px auto;text-align:center}
 .pin-box p{margin:0;color:var(--mute);font-size:.9rem}
 .who{font-size:.8rem;color:var(--mute);margin:0 0 10px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.top-actions{display:flex;gap:8px;flex:none}
+.who-top{margin:0 0 4px;font-weight:600;font-size:.9rem}
+body.locked main{visibility:hidden}
+#gate{z-index:70;background:rgba(10,16,32,.78)}
+.gate-card{width:100%;max-width:380px;background:var(--modal-bg);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1.5px solid var(--glass-border);box-shadow:0 24px 60px rgba(0,0,0,.35);border-radius:22px;padding:22px}
+.gate-card h2{font:800 1.6rem "Bricolage Grotesque",Figtree,sans-serif;margin:0 0 14px;text-align:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.seg button{border:1.5px solid var(--glass-border);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;font:700 .85rem Figtree,sans-serif;cursor:pointer}
+.seg button.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-card{background:var(--subcard);border:1px solid var(--glass-border);border-radius:12px;padding:10px;text-align:center}
+.stat-card b{display:block;font:800 1.4rem "Bricolage Grotesque",Figtree,sans-serif}
+.stat-card span{font-size:.72rem;color:var(--mute)}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;font-size:.82rem}
+.tbl th,.tbl td{text-align:left;padding:6px 8px;border-top:1px solid var(--line);vertical-align:top}
+.tbl th{color:var(--mute);font-weight:700;border-top:0}
+.tbl small,.feed small{display:block;color:var(--mute);font-size:.72rem;overflow-wrap:anywhere}
+.feed{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:.84rem}
+.feed em{font-style:normal;color:var(--mute);white-space:nowrap;font-size:.75rem}
 @media (max-width:540px){.lec-list{margin-left:8px}.grid2{grid-template-columns:1fr}.inline-row{flex-direction:column;align-items:stretch}}
 @media (prefers-reduced-motion:reduce){.bar i,.tab,.play,.v-row,.lec,.reset,.admin-open{transition:none}}
 </style>
@@ -163,13 +184,16 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
 <main>
   <div class="topbar">
     <h1>K_PADHAI</h1>
-    <button type="button" class="admin-open" id="openAdmin">Admin Panel</button>
+    <div class="top-actions"><button type="button" class="admin-open" id="openAdmin" hidden>Admin Panel</button><button type="button" class="admin-open" id="logoutTop" hidden>Logout</button></div>
   </div>
+  <p class="who-top" id="whoTop"></p>
   <p class="sub">Har subject ke 5 units. Unit ke videos dekho, PDF kholo, aur complete hone par tick karo.</p>
   <div class="tabs" role="tablist" id="tabs"></div>
   <section class="panel" id="panel" role="tabpanel" aria-live="polite"></section>
   <button class="reset" id="reset">Meri progress reset karo</button>
 </main>
+
+<div class="modal-bg open" id="gate"></div>
 
 <div class="modal-bg" id="adminModal" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
@@ -237,10 +261,14 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
     }catch(e){}
     SUBJ = clone(DEFAULT_SUBJ);
   }
-  function saveProg(){ try{ localStorage.setItem(PROG_KEY, JSON.stringify(P)); }catch(e){} }
+  function saveProg(){
+    var u = fbUser();
+    try{ localStorage.setItem(PROG_KEY + (u ? "-"+u.uid : ""), JSON.stringify(P)); }catch(e){}
+    if(u && window.fb){ clearTimeout(progTimer); progTimer = setTimeout(function(){ window.fb.saveProgress(P).catch(function(){}); }, 800); }
+  }
   function saveData(){
     try{ localStorage.setItem(DATA_KEY, JSON.stringify(SUBJ)); }catch(e){}
-    if(window.fb && fbUser()){
+    if(window.fb && fbAdmin()){
       window.fb.save(SUBJ).catch(function(){
         setStatus("Cloud save fail hua (internet ya Firestore rules check karo).", true);
         if(modal.classList.contains("open")) renderAdmin();
@@ -282,7 +310,7 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
         h += '<button type="button" class="play" data-toggle="'+esc(k)+'" aria-expanded="'+isOpen+'">Lectures ('+ld+'/'+lecs.length+') '+(isOpen?'▴':'▾')+'</button>';
       }
       if(pdfs.length === 1 && pdfs[0].url){
-        h += '<a class="play pdf" href="'+esc(pdfs[0].url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(pdfs[0].title)+'">Unit PDF</a>';
+        h += '<a class="play pdf"'+evA("unitpdf",s.id,i,pdfs[0].title)+' href="'+esc(pdfs[0].url)+'" target="_blank" rel="noopener noreferrer" title="'+esc(pdfs[0].title)+'">Unit PDF</a>';
       } else if(pdfs.length > 1){
         h += '<button type="button" class="play pdf" data-toggle="'+esc(k)+'">Unit PDFs ('+pdfs.length+') '+(isOpen?'▴':'▾')+'</button>';
       }
@@ -297,8 +325,8 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
             h += '<li class="lec'+(lon?' done':'')+'">'
               + '<input type="checkbox" data-lk="'+esc(lk)+'" data-uk="'+esc(k)+'" data-si="'+esc(s.id)+'" data-ui="'+i+'" aria-label="'+esc(lec.title)+' complete"'+(lon?' checked':'')+'>'
               + '<span class="lt">'+esc(lec.title)+'</span><div class="lec-acts">'
-              + (lec.url ? '<a class="play sm" href="'+esc(lec.url)+'" target="_blank" rel="noopener noreferrer">Watch</a>' : '')
-              + (lec.pdf ? '<a class="play pdf sm" href="'+esc(lec.pdf)+'" target="_blank" rel="noopener noreferrer">PDF</a>' : '')
+              + (lec.url ? '<a class="play sm"'+evA("watch",s.id,i,lec.title)+' href="'+esc(lec.url)+'" target="_blank" rel="noopener noreferrer">Watch</a>' : '')
+              + (lec.pdf ? '<a class="play pdf sm"'+evA("pdf",s.id,i,lec.title)+' href="'+esc(lec.pdf)+'" target="_blank" rel="noopener noreferrer">PDF</a>' : '')
               + '</div></li>';
           });
           h += '</ul>';
@@ -308,7 +336,7 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
           pdfs.forEach(function(pdf){
             if(!pdf.url) return;
             h += '<li class="lec"><span class="badge">PDF</span><span class="lt">'+esc(pdf.title)+'</span>'
-              + '<a class="play pdf sm" href="'+esc(pdf.url)+'" target="_blank" rel="noopener noreferrer">Open</a></li>';
+              + '<a class="play pdf sm"'+evA("unitpdf",s.id,i,pdf.title)+' href="'+esc(pdf.url)+'" target="_blank" rel="noopener noreferrer">Open</a></li>';
           });
           h += '</ul>';
         }
@@ -326,6 +354,8 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
     cur = b.dataset.id; draw();
   });
   document.getElementById("panel").addEventListener("click",function(e){
+    var a = e.target.closest("a[data-ev]");
+    if(a){ track(a.dataset.ev,{sid:a.dataset.sid,ui:+a.dataset.ui,lt:a.dataset.lt}); return; }
     var t = e.target.closest("[data-toggle]"); if(!t) return;
     var k = t.dataset.toggle; openUnits[k] = !openUnits[k]; drawPanel();
   });
@@ -333,7 +363,7 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
     var d = e.target.dataset, s, u, uk;
     if(d.lk){
       s = sub(d.si); u = s.units[parseInt(d.ui,10)]; uk = d.uk;
-      if(e.target.checked) P[d.lk] = 1; else delete P[d.lk];
+      if(e.target.checked){ P[d.lk] = 1; track("lec_done",{sid:d.si,ui:+d.ui,lt:(e.target.getAttribute("aria-label")||"").replace(/ complete$/,"")}); } else delete P[d.lk];
       var allDone = u.lectures.length > 0 && u.lectures.every(function(lec,j){ return !!P[lecKey(uk,lec,j)]; });
       if(allDone) P[uk] = 1; else delete P[uk];
       saveProg(); draw(); return;
@@ -341,7 +371,7 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
     if(d.k){
       s = sub(d.si); u = s.units[parseInt(d.ui,10)]; uk = d.k;
       if(e.target.checked){
-        P[uk] = 1; u.lectures.forEach(function(lec,j){ P[lecKey(uk,lec,j)] = 1; });
+        P[uk] = 1; track("unit_done",{sid:d.si,ui:+d.ui,lt:""}); u.lectures.forEach(function(lec,j){ P[lecKey(uk,lec,j)] = 1; });
       } else {
         delete P[uk]; u.lectures.forEach(function(lec,j){ delete P[lecKey(uk,lec,j)]; });
       }
@@ -369,28 +399,12 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
   function closeAdmin(){ modal.classList.remove("open"); modal.setAttribute("aria-hidden","true"); }
 
   function renderAdmin(){
-    if(!window.fb || !window.fb.ready){
-      adminBody.innerHTML = '<div class="pin-box"><p>Firebase abhi connect nahi hai. Ya to internet check karo, ya file ke neeche <strong>firebaseConfig</strong> mein apni keys daalo.</p>'
-        + '<div class="adm-msg err">'+esc(admStatus.text)+'</div></div>';
-      return;
-    }
-    if(!fbUser()){
-      adminBody.innerHTML =
-        '<form class="pin-box" id="loginForm">'
-        + '<p>Admin login (Firebase email / password)</p>'
-        + '<input type="email" id="admEmail" placeholder="Admin Email" autocomplete="username" required>'
-        + '<input type="password" id="admPass" placeholder="Password" autocomplete="current-password" required>'
-        + '<button type="submit" class="play">Login</button>'
-        + '<div class="adm-msg'+(admStatus.err?' err':'')+'">'+esc(admStatus.text)+'</div>'
-        + '</form>';
-      var inp = document.getElementById("admEmail"); if(inp) inp.focus();
-      return;
-    }
-
+    if(!fbAdmin()){ adminBody.innerHTML = '<div class="pin-box"><p>Sirf admin ye panel dekh sakta hai.</p></div>'; return; }
+    if(admTab === "stats"){ renderStats(); return; }
     var s = sub(admSub);
     if(!s.units[admUnit]) admUnit = 0;
     var u = s.units[admUnit];
-    var h = '<p class="who">Logged in: '+esc(fbUser().email)+'</p>';
+    var h = tabsHtml();
 
     h += '<div class="adm-box"><div class="grid2">';
     h += '<div class="field"><label for="admSubSel">Subject chuno</label><select id="admSubSel">';
@@ -458,7 +472,6 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
     h += '<div class="adm-foot"><div class="adm-foot-grp">'
       + '<button type="button" class="play ghost sm" id="copyJson">Copy Backup JSON</button>'
       + '<button type="button" class="play ghost sm" id="importJson">Import JSON</button>'
-      + '<button type="button" class="play ghost sm" id="logoutBtn">Logout</button>'
       + '</div>'
       + '<button type="button" class="play danger sm" id="resetDefaultData">Reset Default Links</button></div>';
     adminBody.innerHTML = h;
@@ -470,6 +483,7 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && modal.classList.contains("open")) closeAdmin(); });
 
   adminBody.addEventListener("change", function(e){
+    if(e.target.id === "statFilter"){ stats.filter = e.target.value; renderAdmin(); return; }
     if(e.target.id === "admSubSel"){
       admSub = e.target.value; cur = admSub; admUnit = 0; setStatus(""); draw(); renderAdmin();
     } else if(e.target.id === "admUnitSel"){
@@ -479,19 +493,7 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
 
   adminBody.addEventListener("submit", function(e){
     e.preventDefault();
-    if(e.target.id === "loginForm"){
-      var em = document.getElementById("admEmail").value.trim();
-      var pw = document.getElementById("admPass").value;
-      setStatus("Login ho raha hai...");
-      renderAdmin();
-      window.fb.login(em, pw).then(function(){
-        setStatus("Login ho gaya!"); renderAdmin();
-      }, function(){
-        setStatus("Email ya password galat hai.", true); renderAdmin();
-      });
-      return;
-    }
-    if(!fbUser()) return;
+    if(!fbAdmin()) return;
     var s = sub(admSub), u = s.units[admUnit];
     if(e.target.id === "addLecForm"){
       var title = document.getElementById("newLecTitle").value.trim();
@@ -514,7 +516,10 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
   });
 
   adminBody.addEventListener("click", function(e){
-    if(!fbUser()) return;
+    var tb = e.target.closest("[data-tab]");
+    if(tb){ admTab = tb.dataset.tab; if(admTab === "stats") loadStats(); else renderAdmin(); return; }
+    if(e.target.id === "refreshStats"){ loadStats(); return; }
+    if(!fbAdmin()) return;
     var s = sub(admSub), u = s.units[admUnit];
 
     if(e.target.id === "logoutBtn"){
@@ -582,8 +587,81 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
     }
   });
 
-  /* ---- Firebase se connect hone par ---- */
-  window.addEventListener("fb-ready", function(){
+  /* ---- Login gate, tracking, analytics ---- */
+  var admTab = "content", stats = {loaded:false, loading:false, err:"", users:[], events:[], filter:""};
+  var gMode = "loading", gMsg = {t:"", err:false}, signedUid = null, progTimer = null;
+  var gate = document.getElementById("gate");
+  var LBL = {login:"Login kiya", watch:"Video dekha", pdf:"PDF kholi", unitpdf:"Unit PDF kholi", lec_done:"Lecture complete kiya", unit_done:"Unit complete kiya"};
+  var VIEW = {watch:1, pdf:1, unitpdf:1};
+
+  function fbAdmin(){ return !!(window.fb && window.fb.isAdmin && window.fb.isAdmin()); }
+  function evA(t,sid,ui,title){ return ' data-ev="'+t+'" data-sid="'+esc(sid)+'" data-ui="'+ui+'" data-lt="'+esc(title)+'"'; }
+  function track(type,o){
+    if(!window.fb || !fbUser()) return;
+    var s = o.sid ? sub(o.sid) : null, u = s && s.units[o.ui];
+    window.fb.log({type:type, sid:o.sid||"", sname:s?s.name:"", ui:o.ui==null?-1:o.ui, un:u?(u.title||""):"", lt:o.lt||""});
+  }
+
+  function gateErr(c){
+    var m = {"auth/invalid-credential":"Email ya password galat hai.","auth/invalid-email":"Email sahi nahi hai.","auth/email-already-in-use":"Ye email pehle se registered hai, Login karo.","auth/weak-password":"Password kam se kam 6 characters ka rakho.","auth/too-many-requests":"Bahut zyada try ho gaye, thodi der baad try karo.","auth/network-request-failed":"Internet check karo."};
+    return m[c] || "Kuch gadbad hui, dobara try karo.";
+  }
+  function setGMsg(t,err){
+    gMsg = {t:t, err:!!err};
+    var d = gate.querySelector(".adm-msg"); if(d){ d.textContent = t; d.className = "adm-msg"+(err?" err":""); }
+  }
+  function renderGate(){
+    document.body.classList.toggle("locked", !fbUser());
+    if(fbUser()){ gate.classList.remove("open"); return; }
+    gate.classList.add("open");
+    var h = '<div class="gate-card"><h2>K_PADHAI</h2>';
+    if(gMode === "loading"){ h += '<p class="adm-empty" style="text-align:center">Load ho raha hai...</p>'; }
+    else if(gMode === "error"){ h += '<div class="adm-msg err">Firebase se connect nahi ho paya. Internet check karke page refresh karo.</div>'; }
+    else {
+      var reg = gMode === "register";
+      h += '<div class="seg"><button type="button" data-g="login" class="'+(!reg?'on':'')+'">Login</button><button type="button" data-g="register" class="'+(reg?'on':'')+'">Naya Account</button></div>'
+        + '<form id="gateForm" class="pin-box" style="max-width:none;margin:0;text-align:left">'
+        + (reg ? '<input type="text" id="gName" placeholder="Aapka naam" autocomplete="name" required>' : '')
+        + '<input type="email" id="gEmail" placeholder="Email" autocomplete="username" required>'
+        + '<input type="password" id="gPass" placeholder="Password (min 6 characters)" autocomplete="'+(reg?'new-password':'current-password')+'" required minlength="6">'
+        + '<button type="submit" class="play">'+(reg?'Account banao':'Login')+'</button>'
+        + (!reg ? '<button type="button" class="play ghost sm" id="gForgot">Password bhool gaye?</button>' : '')
+        + '<div class="adm-msg'+(gMsg.err?' err':'')+'">'+esc(gMsg.t)+'</div></form>';
+    }
+    gate.innerHTML = h + '</div>';
+  }
+  gate.addEventListener("click", function(e){
+    var g = e.target.closest("[data-g]");
+    if(g){ gMode = g.dataset.g; gMsg = {t:"", err:false}; renderGate(); return; }
+    if(e.target.id === "gForgot"){
+      var em = document.getElementById("gEmail").value.trim();
+      if(!em){ setGMsg("Pehle upar email likho.", true); return; }
+      window.fb.reset(em).then(function(){ setGMsg("Password reset link email par bhej diya.", false); }, function(c){ setGMsg(gateErr(c && c.code), true); });
+    }
+  });
+  gate.addEventListener("submit", function(e){
+    e.preventDefault(); if(!window.fb) return;
+    var em = document.getElementById("gEmail").value.trim(), pw = document.getElementById("gPass").value;
+    var reg = gMode === "register";
+    setGMsg("Ek second...", false);
+    var pr = reg ? window.fb.register(document.getElementById("gName").value.trim(), em, pw) : window.fb.login(em, pw);
+    pr.catch(function(err){ setGMsg(gateErr(err && err.code), true); });
+  });
+
+  function onSignedIn(u){
+    document.getElementById("whoTop").textContent = "Namaste, " + (u.displayName || u.email) + (fbAdmin() ? " (Admin)" : "");
+    document.getElementById("openAdmin").hidden = !fbAdmin();
+    document.getElementById("logoutTop").hidden = false;
+    if(signedUid === u.uid) return;
+    signedUid = u.uid;
+    window.fb.touch();
+    track("login", {});
+    var lp = {}; try{ lp = JSON.parse(localStorage.getItem(PROG_KEY+"-"+u.uid)) || {}; }catch(e){}
+    P = lp; draw();
+    window.fb.loadProgress().then(function(cp){
+      if(cp){ P = cp; try{ localStorage.setItem(PROG_KEY+"-"+u.uid, JSON.stringify(cp)); }catch(e){} draw(); }
+      else if(Object.keys(lp).length){ window.fb.saveProgress(lp).catch(function(){}); }
+    }).catch(function(){});
     window.fb.load().then(function(d){
       if(d && d.length){
         SUBJ = d;
@@ -592,11 +670,84 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
         draw();
       }
     }).catch(function(){});
-    if(modal.classList.contains("open")) renderAdmin();
-  });
+  }
   window.addEventListener("fb-auth", function(){
+    var u = fbUser();
+    if(u){ onSignedIn(u); }
+    else {
+      signedUid = null; P = {}; gMsg = {t:"", err:false};
+      if(gMode === "loading") gMode = "login";
+      document.getElementById("whoTop").textContent = "";
+      document.getElementById("openAdmin").hidden = true;
+      document.getElementById("logoutTop").hidden = true;
+      closeAdmin(); draw();
+    }
+    renderGate();
     if(modal.classList.contains("open")) renderAdmin();
   });
+  document.getElementById("logoutTop").addEventListener("click", function(){ if(window.fb) window.fb.logout(); });
+  setTimeout(function(){ if(!window.fb && gMode === "loading"){ gMode = "error"; renderGate(); } }, 8000);
+
+  /* ---- Admin analytics ---- */
+  function tabsHtml(){
+    return '<div class="seg"><button type="button" data-tab="content" class="'+(admTab==="content"?"on":"")+'">Content</button><button type="button" data-tab="stats" class="'+(admTab==="stats"?"on":"")+'">Analytics</button></div>';
+  }
+  function fmt(ms){ return ms ? new Date(ms).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}) : "-"; }
+  function sc(n,l){ return '<div class="stat-card"><b>'+n+'</b><span>'+l+'</span></div>'; }
+  function loadStats(){
+    stats.loading = true; stats.err = ""; renderAdmin();
+    Promise.all([window.fb.loadUsers(), window.fb.loadEvents(1000)]).then(function(r){
+      stats.users = r[0]; stats.events = r[1]; stats.loaded = true; stats.loading = false; renderAdmin();
+    }, function(){
+      stats.loading = false;
+      stats.err = "Data load nahi hua. Firestore rules aur ADMIN_EMAIL (file aur rules dono mein) check karo.";
+      renderAdmin();
+    });
+  }
+  function renderStats(){
+    var h = tabsHtml();
+    h += '<div class="adm-foot" style="margin:0 0 10px"><span class="who" style="margin:0">Students ki activity (latest 1000 events)</span><button type="button" class="play ghost sm" id="refreshStats">Refresh</button></div>';
+    if(stats.loading){ adminBody.innerHTML = h + '<p class="adm-empty">Load ho raha hai...</p>'; return; }
+    if(stats.err){ adminBody.innerHTML = h + '<div class="adm-msg err">'+esc(stats.err)+'</div>'; return; }
+    if(!stats.loaded){ adminBody.innerHTML = h; return; }
+    var weekAgo = Date.now() - 7*864e5;
+    var ev = stats.events.filter(function(x){ return !stats.filter || x.uid === stats.filter; });
+    var views = ev.filter(function(x){ return VIEW[x.type]; }).length;
+    var active = stats.users.filter(function(x){ return x.lastSeen > weekAgo; }).length;
+    h += '<div class="stat-grid">'+sc(stats.users.length,"Students")+sc(active,"Active (7 din)")+sc(views,"Views")+'</div>';
+    h += '<div class="field"><label for="statFilter">Student chuno</label><select id="statFilter"><option value="">Sab students</option>';
+    stats.users.slice().sort(function(a,b){ return (a.name||a.email).localeCompare(b.name||b.email); }).forEach(function(x){
+      h += '<option value="'+esc(x.uid)+'"'+(stats.filter===x.uid?' selected':'')+'>'+esc(x.name||x.email)+'</option>';
+    });
+    h += '</select></div>';
+
+    h += '<div class="adm-box"><h3>Students ('+stats.users.length+')</h3><div class="tbl"><table><tr><th>Naam</th><th>Last seen</th><th>Views</th><th>Done</th></tr>';
+    stats.users.slice().sort(function(a,b){ return b.lastSeen - a.lastSeen; }).forEach(function(x){
+      var v = stats.events.filter(function(e){ return e.uid === x.uid && VIEW[e.type]; }).length;
+      var ld = Object.keys(x.progress||{}).filter(function(k){ return k.indexOf("_") > 0; }).length;
+      h += '<tr><td>'+esc(x.name||"-")+'<small>'+esc(x.email)+'</small></td><td>'+fmt(x.lastSeen)+'</td><td>'+v+'</td><td>'+ld+' lec</td></tr>';
+    });
+    h += '</table></div></div>';
+
+    var pop = {};
+    ev.forEach(function(x){
+      if(x.type !== "watch") return;
+      var k = [x.sname,x.un,x.lt].filter(Boolean).join(" › ");
+      var o = pop[k] || (pop[k] = {n:0,u:{}}); o.n++; o.u[x.uid] = 1;
+    });
+    var pk = Object.keys(pop).sort(function(a,b){ return pop[b].n - pop[a].n; }).slice(0,8);
+    h += '<div class="adm-box"><h3>Sabse zyada dekhe gaye videos</h3>';
+    h += pk.length ? pk.map(function(k){ return '<div class="feed"><span>'+esc(k)+'</span><b>'+pop[k].n+' views · '+Object.keys(pop[k].u).length+' students</b></div>'; }).join("") : '<p class="adm-empty">Abhi koi data nahi.</p>';
+    h += '</div><div class="adm-box"><h3>Recent activity</h3>';
+    ev.slice(0,60).forEach(function(x){
+      var where = [x.sname,x.un,x.lt].filter(Boolean).join(" › ");
+      h += '<div class="feed"><span><b>'+esc(x.name||x.email)+'</b> — '+esc(LBL[x.type]||x.type)+(where?'<small>'+esc(where)+'</small>':'')+'</span><em>'+fmt(x.ts)+'</em></div>';
+    });
+    if(!ev.length) h += '<p class="adm-empty">Abhi koi activity nahi.</p>';
+    adminBody.innerHTML = h + '</div>';
+  }
+
+  renderGate();
 
   loadAll();
   draw();
@@ -605,10 +756,13 @@ input[type=text],input[type=url],input[type=email],input[type=password],select,t
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
-/* ====== YAHAN APNI FIREBASE CONFIG PASTE KARO ====== */
+/* ====== APNA ADMIN EMAIL YAHAN LIKHO (chhote letters mein) ====== */
+const ADMIN_EMAIL = "YAHAN_ADMIN_EMAIL";
+/* ================================================================ */
+
 const firebaseConfig = {
   apiKey: "AIzaSyCgvfAcbNmZuVXuKshgbt0YVFSidozHjtw",
   authDomain: "kpadhai.firebaseapp.com",
@@ -618,30 +772,53 @@ const firebaseConfig = {
   appId: "1:663049345450:web:979af78cc80a664521f3d3",
   measurementId: "G-W0HQZXZ18J"
 };
-/* =================================================== */
 
 try{
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const auth = getAuth(app);
-  const ref = doc(db, "padhai", "data");
+  const content = doc(db, "padhai", "data");
+  const uref = () => doc(db, "users", auth.currentUser.uid);
+  const ms = (t) => (t && t.toMillis ? t.toMillis() : 0);
 
   window.fb = {
-    ready: true,
-    user: null,
-    load: async () => {
-      const s = await getDoc(ref);
-      return s.exists() ? JSON.parse(s.data().json) : null;
+    ready: true, user: null, registering: false,
+    isAdmin: () => !!(window.fb.user && window.fb.user.email && window.fb.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()),
+    login: (e, p) => signInWithEmailAndPassword(auth, e, p),
+    register: async (name, e, p) => {
+      window.fb.registering = true;
+      try{
+        const c = await createUserWithEmailAndPassword(auth, e, p);
+        await updateProfile(c.user, { displayName: name });
+      } finally { window.fb.registering = false; }
+      window.fb.user = auth.currentUser;
+      window.dispatchEvent(new Event("fb-auth"));
     },
-    save: (arr) => setDoc(ref, { json: JSON.stringify(arr) }),
-    login: (email, pass) => signInWithEmailAndPassword(auth, email, pass),
-    logout: () => signOut(auth)
+    logout: () => signOut(auth),
+    reset: (e) => sendPasswordResetEmail(auth, e),
+    load: async () => { const s = await getDoc(content); return s.exists() ? JSON.parse(s.data().json) : null; },
+    save: (arr) => setDoc(content, { json: JSON.stringify(arr) }),
+    loadProgress: async () => { const s = await getDoc(uref()); return s.exists() && s.data().progress ? JSON.parse(s.data().progress) : null; },
+    saveProgress: (p) => setDoc(uref(), { progress: JSON.stringify(p) }, { merge: true }),
+    touch: () => setDoc(uref(), { name: auth.currentUser.displayName || "", email: auth.currentUser.email, lastSeen: serverTimestamp() }, { merge: true }).catch(() => {}),
+    log: (ev) => {
+      const u = auth.currentUser; if(!u) return;
+      addDoc(collection(db, "events"), { ...ev, uid: u.uid, name: u.displayName || "", email: u.email, ts: serverTimestamp() }).catch(() => {});
+      setDoc(uref(), { lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
+    },
+    loadUsers: async () => {
+      const q = await getDocs(collection(db, "users"));
+      return q.docs.map(d => { const x = d.data(); let pr = {}; try{ pr = x.progress ? JSON.parse(x.progress) : {}; }catch(e){} return { uid: d.id, name: x.name || "", email: x.email || "", lastSeen: ms(x.lastSeen), progress: pr }; });
+    },
+    loadEvents: async (n) => {
+      const q = await getDocs(query(collection(db, "events"), orderBy("ts", "desc"), limit(n)));
+      return q.docs.map(d => { const x = d.data(); return { ...x, ts: ms(x.ts) }; });
+    }
   };
   onAuthStateChanged(auth, (u) => {
     window.fb.user = u;
-    window.dispatchEvent(new Event("fb-auth"));
+    if(!window.fb.registering) window.dispatchEvent(new Event("fb-auth"));
   });
-  window.dispatchEvent(new Event("fb-ready"));
 }catch(e){
   console.error("Firebase init fail:", e);
 }
